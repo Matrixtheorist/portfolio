@@ -227,8 +227,8 @@ const DATA = {
     'Roblox': [['UI Design', 'Advanced', 85], ['Building', 'Advanced', 85], ['Level Design', 'Intermediate', 65], ['Lighting', 'Intermediate', 60], ['Tweening', 'Intermediate', 60]],
     'Tools': [['Roblox Studio', 'Expert', 95], ['Figma', 'Advanced', 80], ['Blender', 'Intermediate', 55], ['Photoshop', 'Intermediate', 55]]
   },
-  // Your PayPal.me link, e.g. 'https://paypal.me/yourname'. Leave '' to hide the button.
-  paypal: '',
+  // PayPal: the email your PayPal account uses. Leave '' to hide the button.
+  paypal: 'Amrb8389@gmail.com',
   prices: [['Single menu', 'from $40'], ['UI kit', 'from $180'], ['Map build', 'from $150'], ['Obby course', 'from $90'], ['Robux', 'Accepted']],
   // Contact cards: leave href or copy empty ('') to hide a card.
   contacts: [
@@ -240,14 +240,15 @@ const DATA = {
     { label: 'Commissions', value: 'Open', hint: 'DM me on Discord with your brief', copy: 'matrixtheorist' }
   ]
 };
-/* Themes: to use your own background video, put the mp4 in the repo and set video: 'file.mp4' */
+/* Themes: to play a real song, upload the mp3 into a 'music' folder in the repo and set track: 'music/song.mp3'.
+   To use your own background video, put the mp4 in the repo and set video: 'file.mp4' */
 const THEMES = [
-  { name: 'Baseplate',       accent: '#5BE07A', accent2: '#F5CD30', bg: '#06100a', bg2: '#0f2a18', fx: 'bricks', video: '', music: { bpm: 112, root: 57, scale: [0,2,4,7,9], wave: 'square', mood: 'bright' } },
-  { name: 'Neon Lobby',      accent: '#38D6FF', accent2: '#FF4FA8', bg: '#05060f', bg2: '#1a0f3a', fx: 'grid',   video: '', music: { bpm: 100, root: 45, scale: [0,3,5,7,10], wave: 'sawtooth', mood: 'synthwave' } },
-  { name: 'Obby Rush',       accent: '#FF4A3D', accent2: '#F5CD30', bg: '#0e0506', bg2: '#2b0b0b', fx: 'speed',  video: '', music: { bpm: 150, root: 52, scale: [0,3,5,7,10], wave: 'square', mood: 'fast' } },
-  { name: 'Midnight Studio', accent: '#B18CFF', accent2: '#38D6FF', bg: '#05040c', bg2: '#140c2e', fx: 'stars',  video: '', music: { bpm: 80, root: 50, scale: [0,2,3,7,8], wave: 'triangle', mood: 'calm' } },
-  { name: 'Glitch',          accent: '#F2F5FA', accent2: '#FF2D55', bg: '#060606', bg2: '#151515', fx: 'glitch', video: '', music: { bpm: 128, root: 41, scale: [0,1,5,7,8], wave: 'sawtooth', mood: 'dark' } },
-  { name: 'Sunset Island',   accent: '#FFB15C', accent2: '#FF6B6B', bg: '#120806', bg2: '#3a1a14', fx: 'clouds', video: '', music: { bpm: 92, root: 53, scale: [0,2,4,7,9], wave: 'triangle', mood: 'warm' } }
+  { name: 'Baseplate',       accent: '#5BE07A', accent2: '#F5CD30', bg: '#06100a', bg2: '#0f2a18', fx: 'bricks', video: '', track: '', music: { bpm: 112, root: 57, scale: [0,2,4,7,9], wave: 'square', mood: 'bright' } },
+  { name: 'Neon Lobby',      accent: '#38D6FF', accent2: '#FF4FA8', bg: '#05060f', bg2: '#1a0f3a', fx: 'grid',   video: '', track: '', music: { bpm: 100, root: 45, scale: [0,3,5,7,10], wave: 'sawtooth', mood: 'synthwave' } },
+  { name: 'Obby Rush',       accent: '#FF4A3D', accent2: '#F5CD30', bg: '#0e0506', bg2: '#2b0b0b', fx: 'speed',  video: '', track: '', music: { bpm: 150, root: 52, scale: [0,3,5,7,10], wave: 'square', mood: 'fast' } },
+  { name: 'Midnight Studio', accent: '#B18CFF', accent2: '#38D6FF', bg: '#05040c', bg2: '#140c2e', fx: 'stars',  video: '', track: '', music: { bpm: 80, root: 50, scale: [0,2,3,7,8], wave: 'triangle', mood: 'calm' } },
+  { name: 'Glitch',          accent: '#F2F5FA', accent2: '#FF2D55', bg: '#060606', bg2: '#151515', fx: 'glitch', video: '', track: '', music: { bpm: 128, root: 41, scale: [0,1,5,7,8], wave: 'sawtooth', mood: 'dark' } },
+  { name: 'Sunset Island',   accent: '#FFB15C', accent2: '#FF6B6B', bg: '#120806', bg2: '#3a1a14', fx: 'clouds', video: '', track: '', music: { bpm: 92, root: 53, scale: [0,2,4,7,9], wave: 'triangle', mood: 'warm' } }
 ];
 /* =========================================================== */
 
@@ -284,7 +285,8 @@ $('#contacts').innerHTML = DATA.contacts.filter(c => c.href || c.copy).map(c => 
 
 $('#prices').innerHTML = DATA.prices.map(p => `<div>${esc(p[0])}<b>${esc(p[1])}</b></div>`).join('');
 const payBtn = $('#payBtn');
-if (DATA.paypal) { payBtn.href = DATA.paypal; payBtn.textContent = 'Pay with PayPal'; $('#payNote').textContent = 'Pay securely through PayPal once we agree on a quote. Bigger jobs are split 50/50.'; }
+if (DATA.paypal) { payBtn.href = 'https://www.paypal.com/cgi-bin/webscr?cmd=_xclick&business=' + encodeURIComponent(DATA.paypal) + '&item_name=' + encodeURIComponent('Commission for ' + DATA.name) + '&currency_code=USD'; payBtn.textContent = 'Pay with PayPal';
+  $('#payNote').innerHTML = 'Pay once we agree on a quote. Bigger jobs are split 50/50.<br>PayPal: <button type="button" data-copy="' + esc(DATA.paypal) + '" style="all:unset;cursor:pointer;color:var(--accent);text-decoration:underline">' + esc(DATA.paypal) + '</button>'; }
 else { payBtn.removeAttribute('href'); payBtn.classList.add('off'); payBtn.textContent = 'Ask on Discord for PayPal'; $('#payNote').textContent = 'PayPal and Robux accepted. Message me on Discord for payment details once we agree on a quote.'; }
 const toast = $('#toast'); let tt;
 const say = m => { toast.textContent = m; toast.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('show'), 2200); };
@@ -342,18 +344,24 @@ const Music = (() => {
     delay = ac.createGain(); const dl = ac.createDelay(), fb = ac.createGain(); dl.delayTime.value = .28; fb.gain.value = .32;
     delay.connect(master); delay.connect(dl); dl.connect(fb).connect(dl); dl.connect(master);
   }
+  const audioEl = new Audio(); audioEl.loop = true; audioEl.preload = 'none';
   function start() {
     if (!on) return;
+    if (T.track) { try { if (!ac) build(); } catch {} clearInterval(timer); if (master) master.gain.value = 0;
+      if (!audioEl.src.endsWith(T.track)) audioEl.src = T.track; audioEl.volume = 0; audioEl.play().catch(() => {});
+      let v = 0; const f = setInterval(() => { v = Math.min(.6, v + .03); audioEl.volume = v; if (v >= .6) clearInterval(f); }, 60); return; }
+    audioEl.pause();
     try { if (!ac) build(); } catch { return; }
     ac.resume(); compose(); step = 0; next = ac.currentTime + .08;
     master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(master.gain.value, ac.currentTime); master.gain.linearRampToValueAtTime(.55, ac.currentTime + 2);
     clearInterval(timer); timer = setInterval(schedule, 25);
   }
-  function stop() { if (!ac) return; master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(master.gain.value, ac.currentTime); master.gain.linearRampToValueAtTime(0, ac.currentTime + .4); setTimeout(() => clearInterval(timer), 450); }
+  function stop() { audioEl.pause(); if (!ac) return; master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(master.gain.value, ac.currentTime); master.gain.linearRampToValueAtTime(0, ac.currentTime + .4); setTimeout(() => clearInterval(timer), 450); }
   btn.addEventListener('click', () => { on = !on; try { localStorage.setItem('mt-music', on ? 'on' : 'off'); } catch {} ui(); on ? start() : stop(); });
   addEventListener('keydown', e => { if (e.key.toLowerCase() === 'm' && !e.target.closest('input,textarea')) btn.click(); });
-  document.addEventListener('visibilitychange', () => { if (!ac) return; document.hidden ? ac.suspend() : on && ac.resume(); });
-  function level() { if (!an || !on) { bars.forEach(b => b.style.height = '30%'); return 0; } an.getByteFrequencyData(data);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) audioEl.pause(); else if (on && T.track) audioEl.play().catch(() => {}); if (!ac) return; document.hidden ? ac.suspend() : on && ac.resume(); });
+  function level() { if (on && T.track && !audioEl.paused) { const v = .35 + .3 * Math.abs(Math.sin(performance.now() / 230)); bars.forEach((b, i) => b.style.height = (20 + 70 * Math.abs(Math.sin(performance.now() / (180 + i * 40)))) + '%'); return v * .5; }
+    if (!an || !on) { bars.forEach(b => b.style.height = '30%'); return 0; } an.getByteFrequencyData(data);
     bars.forEach((b, i) => b.style.height = Math.max(20, data[i * 3 + 1] / 2.55) + '%'); return data[2] / 255; }
   return { start, restart: () => { if (ac && on) start(); }, level };
 })();
