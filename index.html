@@ -114,6 +114,25 @@ body.in .name span { transform: none; }
 .card small { color: var(--accent); font-size: 12.5px; }
 footer { position: relative; z-index: 10; padding: 40px clamp(16px, 4vw, 60px) 70px; color: var(--mute); font-size: 12.5px; }
 
+.sound { all: unset; cursor: pointer; border: 1px solid var(--line); padding: 5px 10px; border-radius: 2px; color: var(--ink); display: inline-flex; align-items: center; gap: 7px; }
+.sound:hover { border-color: var(--accent); color: var(--accent); }
+.sound:focus-visible { outline: 2px solid var(--accent); }
+.bars { display: inline-flex; gap: 2px; align-items: flex-end; height: 11px; }
+.bars i { width: 2px; background: var(--accent); height: 30%; transition: height .08s; }
+.pay { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; max-width: 1000px; margin-bottom: 14px; }
+.paycard { background: var(--panel); border: 1px solid var(--line); padding: 22px; display: grid; gap: 10px; align-content: start; position: relative; overflow: hidden; }
+.paycard::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 3px; background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+.paycard span { font: 600 10.5px var(--body); letter-spacing: .2em; text-transform: uppercase; color: var(--mute); }
+.paycard b { font: 400 clamp(28px, 3vw, 40px)/1 var(--display); text-transform: uppercase; }
+.paycard p { margin: 0; color: var(--mute); font-size: 14px; }
+.paybtn { all: unset; box-sizing: border-box; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 10px; padding: 13px 20px; background: #FFC439; color: #111; font: 700 15px var(--body); border-radius: 3px; justify-self: start; transition: transform .2s, box-shadow .2s; }
+.paybtn:hover { transform: translateY(-2px); box-shadow: 3px 3px 0 var(--accent); }
+.paybtn:focus-visible { outline: 2px solid var(--accent); }
+.paybtn.off { background: var(--panel); color: var(--mute); border: 1px dashed var(--line); cursor: default; }
+.prices { display: grid; gap: 6px; }
+.prices div { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+.prices div b { font: 600 14px var(--body); text-transform: none; color: var(--accent); }
+@media (max-width: 900px) { .pay { grid-template-columns: 1fr; } }
 .toast { position: fixed; left: 50%; bottom: 26px; transform: translate(-50%, 16px); background: var(--ink); color: var(--bg); padding: 10px 16px; font-weight: 600; font-size: 14px; opacity: 0; pointer-events: none; transition: all .3s; z-index: 60; box-shadow: 3px 3px 0 var(--accent); }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
@@ -144,7 +163,7 @@ footer { position: relative; z-index: 10; padding: 40px clamp(16px, 4vw, 60px) 7
 
 <div class="gate" id="gate">
   <button class="gate-btn" id="enter" type="button">enter</button>
-  <p class="gate-foot">Refresh the page for a different theme <br><span style="opacity:.7">Theme: <b id="gateTheme"></b></span></p>
+  <p class="gate-foot">Refresh the page for a different theme and song <br><span style="opacity:.7">Theme: <b id="gateTheme"></b></span></p>
 </div>
 
 <nav class="nav" aria-label="Sections">
@@ -153,7 +172,7 @@ footer { position: relative; z-index: 10; padding: 40px clamp(16px, 4vw, 60px) 7
   <a href="#skills">Skills</a>
   <a href="#contact">Contact</a>
 </nav>
-<div class="theme-chip">Theme: <b id="themeName"></b><button type="button" id="shuffle">Shuffle</button></div>
+<div class="theme-chip">Theme: <b id="themeName"></b><button type="button" id="shuffle">Shuffle</button><button class="sound" type="button" id="sound" aria-pressed="true"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="soundLabel">Music on</span></button></div>
 
 <main>
   <section class="home" id="home">
@@ -177,7 +196,12 @@ footer { position: relative; z-index: 10; padding: 40px clamp(16px, 4vw, 60px) 7
   </section>
 
   <section id="contact">
-    <div class="h reveal"><h2>Contact</h2><i></i></div>
+    <div class="h reveal"><h2>Hire &amp; pay</h2><i></i></div>
+    <div class="pay">
+      <div class="paycard reveal"><span>Payments</span><b>PayPal</b><p id="payNote"></p><a class="paybtn" id="payBtn" target="_blank" rel="noopener"></a></div>
+      <div class="paycard reveal"><span>Starting prices</span><div class="prices" id="prices"></div></div>
+    </div>
+    <div class="h reveal" style="margin-top:50px"><h2>Contact</h2><i></i></div>
     <div class="contacts" id="contacts"></div>
   </section>
 </main>
@@ -203,20 +227,27 @@ const DATA = {
     'Roblox': [['UI Design', 'Advanced', 85], ['Building', 'Advanced', 85], ['Level Design', 'Intermediate', 65], ['Lighting', 'Intermediate', 60], ['Tweening', 'Intermediate', 60]],
     'Tools': [['Roblox Studio', 'Expert', 95], ['Figma', 'Advanced', 80], ['Blender', 'Intermediate', 55], ['Photoshop', 'Intermediate', 55]]
   },
+  // Your PayPal.me link, e.g. 'https://paypal.me/yourname'. Leave '' to hide the button.
+  paypal: '',
+  prices: [['Single menu', 'from $40'], ['UI kit', 'from $180'], ['Map build', 'from $150'], ['Obby course', 'from $90'], ['Robux', 'Accepted']],
+  // Contact cards: leave href or copy empty ('') to hide a card.
   contacts: [
     { label: 'Discord', value: 'matrixtheorist', hint: 'Click to copy', copy: 'matrixtheorist' },
-    { label: 'Roblox', value: 'Profile', hint: 'Add your profile link', href: 'https://www.roblox.com/' },
+    { label: 'Roblox', value: 'Profile', hint: 'View my profile', href: '' },
+    { label: 'X / Twitter', value: 'Follow', hint: 'Updates and WIPs', href: '' },
+    { label: 'YouTube', value: 'Showcases', hint: 'Build videos', href: '' },
+    { label: 'Email', value: 'Email me', hint: 'For bigger projects', href: '' },
     { label: 'Commissions', value: 'Open', hint: 'DM me on Discord with your brief', copy: 'matrixtheorist' }
   ]
 };
 /* Themes: to use your own background video, put the mp4 in the repo and set video: 'file.mp4' */
 const THEMES = [
-  { name: 'Baseplate',       accent: '#5BE07A', accent2: '#F5CD30', bg: '#06100a', bg2: '#0f2a18', fx: 'bricks', video: '' },
-  { name: 'Neon Lobby',      accent: '#38D6FF', accent2: '#FF4FA8', bg: '#05060f', bg2: '#1a0f3a', fx: 'grid',   video: '' },
-  { name: 'Obby Rush',       accent: '#FF4A3D', accent2: '#F5CD30', bg: '#0e0506', bg2: '#2b0b0b', fx: 'speed',  video: '' },
-  { name: 'Midnight Studio', accent: '#B18CFF', accent2: '#38D6FF', bg: '#05040c', bg2: '#140c2e', fx: 'stars',  video: '' },
-  { name: 'Glitch',          accent: '#F2F5FA', accent2: '#FF2D55', bg: '#060606', bg2: '#151515', fx: 'glitch', video: '' },
-  { name: 'Sunset Island',   accent: '#FFB15C', accent2: '#FF6B6B', bg: '#120806', bg2: '#3a1a14', fx: 'clouds', video: '' }
+  { name: 'Baseplate',       accent: '#5BE07A', accent2: '#F5CD30', bg: '#06100a', bg2: '#0f2a18', fx: 'bricks', video: '', music: { bpm: 112, root: 57, scale: [0,2,4,7,9], wave: 'square', mood: 'bright' } },
+  { name: 'Neon Lobby',      accent: '#38D6FF', accent2: '#FF4FA8', bg: '#05060f', bg2: '#1a0f3a', fx: 'grid',   video: '', music: { bpm: 100, root: 45, scale: [0,3,5,7,10], wave: 'sawtooth', mood: 'synthwave' } },
+  { name: 'Obby Rush',       accent: '#FF4A3D', accent2: '#F5CD30', bg: '#0e0506', bg2: '#2b0b0b', fx: 'speed',  video: '', music: { bpm: 150, root: 52, scale: [0,3,5,7,10], wave: 'square', mood: 'fast' } },
+  { name: 'Midnight Studio', accent: '#B18CFF', accent2: '#38D6FF', bg: '#05040c', bg2: '#140c2e', fx: 'stars',  video: '', music: { bpm: 80, root: 50, scale: [0,2,3,7,8], wave: 'triangle', mood: 'calm' } },
+  { name: 'Glitch',          accent: '#F2F5FA', accent2: '#FF2D55', bg: '#060606', bg2: '#151515', fx: 'glitch', video: '', music: { bpm: 128, root: 41, scale: [0,1,5,7,8], wave: 'sawtooth', mood: 'dark' } },
+  { name: 'Sunset Island',   accent: '#FFB15C', accent2: '#FF6B6B', bg: '#120806', bg2: '#3a1a14', fx: 'clouds', video: '', music: { bpm: 92, root: 53, scale: [0,2,4,7,9], wave: 'triangle', mood: 'warm' } }
 ];
 /* =========================================================== */
 
@@ -247,22 +278,93 @@ $('#stats').innerHTML = DATA.stats.map(s => `<div class="stat"><span>${esc(s[0])
 $('#games').innerHTML = DATA.games.map(g => `<div class="game reveal"><b>${esc(g[0])}</b><span>${esc(g[1])}${g[2] ? `<em>${esc(g[2])}</em>` : ''}</span></div>`).join('');
 $('#shots').innerHTML = DATA.shots.map(s => `<figure class="shot reveal" style="margin:0"><canvas data-scene="${s[2]}"></canvas><div><b>${esc(s[0])}</b><span>${esc(s[1])}</span></div></figure>`).join('');
 $('#skillGroups').innerHTML = Object.entries(DATA.skills).map(([g, list]) => `<p class="sub">${esc(g)}</p><div class="chips">${list.map(s => `<div class="chip reveal" style="--lv:${s[2]}%"><b>${esc(s[0])}</b><span>${esc(s[1])}</span><i></i></div>`).join('')}</div>`).join('');
-$('#contacts').innerHTML = DATA.contacts.map(c => c.href
+$('#contacts').innerHTML = DATA.contacts.filter(c => c.href || c.copy).map(c => c.href
   ? `<a class="card reveal" href="${esc(c.href)}" target="_blank" rel="noopener"><span>${esc(c.label)}</span><b>${esc(c.value)}</b><small>${esc(c.hint)}</small></a>`
   : `<button class="card reveal" type="button" data-copy="${esc(c.copy)}"><span>${esc(c.label)}</span><b>${esc(c.value)}</b><small>${esc(c.hint)}</small></button>`).join('');
 
+$('#prices').innerHTML = DATA.prices.map(p => `<div>${esc(p[0])}<b>${esc(p[1])}</b></div>`).join('');
+const payBtn = $('#payBtn');
+if (DATA.paypal) { payBtn.href = DATA.paypal; payBtn.textContent = 'Pay with PayPal'; $('#payNote').textContent = 'Pay securely through PayPal once we agree on a quote. Bigger jobs are split 50/50.'; }
+else { payBtn.removeAttribute('href'); payBtn.classList.add('off'); payBtn.textContent = 'Ask on Discord for PayPal'; $('#payNote').textContent = 'PayPal and Robux accepted. Message me on Discord for payment details once we agree on a quote.'; }
 const toast = $('#toast'); let tt;
 const say = m => { toast.textContent = m; toast.classList.add('show'); clearTimeout(tt); tt = setTimeout(() => toast.classList.remove('show'), 2200); };
 document.addEventListener('click', async e => { const b = e.target.closest('[data-copy]'); if (!b) return;
   try { await navigator.clipboard.writeText(b.dataset.copy); say('Copied: ' + b.dataset.copy); } catch { say('Discord: ' + b.dataset.copy); } });
 
+/* ---- original procedural music (Web Audio), one song per theme ---- */
+const Music = (() => {
+  let ac = null, master = null, an = null, data = null, timer = 0, step = 0, next = 0, on = true, prog = [];
+  try { on = localStorage.getItem('mt-music') !== 'off'; } catch {}
+  const label = $('#soundLabel'), btn = $('#sound'), bars = [...document.querySelectorAll('.bars i')];
+  const ui = () => { label.textContent = on ? 'Music on' : 'Music off'; btn.setAttribute('aria-pressed', on); };
+  ui();
+  const hz = n => 440 * Math.pow(2, (n - 69) / 12);
+  let seed = 1; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  function compose() { // 4-bar chord progression and a 16-step melody per bar, seeded by theme
+    seed = 1 + THEMES.indexOf(T) * 977 + Math.floor(Math.random() * 1000);
+    const M = T.music, sc = M.scale; prog = [];
+    const roots = [[0, 3, 4, 2], [0, 4, 1, 3], [0, 2, 3, 4]][Math.floor(rnd() * 3)];
+    for (let b = 0; b < 4; b++) { const mel = []; for (let i = 0; i < 16; i++) mel.push(rnd() < (M.mood === 'calm' ? .28 : .55) ? sc[Math.floor(rnd() * sc.length)] + 12 * (rnd() < .3 ? 1 : 0) : null); prog.push({ deg: sc[roots[b] % sc.length], mel }); }
+  }
+  function tone(t, f, dur, type, vol, dest = master) {
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .01); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(dest); o.start(t); o.stop(t + dur + .05);
+  }
+  function noise(t, dur, vol, hp) {
+    const len = ac.sampleRate * dur, b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = b; f.type = 'highpass'; f.frequency.value = hp;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur); s.connect(f).connect(g).connect(master); s.start(t);
+  }
+  function kick(t, vol) { const o = ac.createOscillator(), g = ac.createGain(); o.frequency.setValueAtTime(140, t); o.frequency.exponentialRampToValueAtTime(40, t + .15);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + .3); o.connect(g).connect(master); o.start(t); o.stop(t + .32); }
+  function schedule() {
+    const M = T.music, sixteenth = 60 / M.bpm / 4;
+    while (next < ac.currentTime + .12) {
+      const bar = prog[Math.floor(step / 16) % 4], i = step % 16, root = M.root + bar.deg;
+      if (i % 4 === 0 || (M.mood === 'fast' && i % 2 === 0)) tone(next, hz(root - 12), sixteenth * 3.5, 'triangle', .22);
+      if (M.mood !== 'calm' && i % 4 === 0) kick(next, M.mood === 'warm' ? .35 : .5);
+      if (M.mood !== 'calm' && i % 2 === 1) noise(next, .04, .06, 7000);
+      if ((M.mood === 'synthwave' || M.mood === 'dark') && i % 8 === 4) noise(next, .18, .12, 1800);
+      if (i === 0) [0, 4, 7].forEach(k => tone(next, hz(root + 12 + (M.scale.includes(3) && k === 4 ? -1 : 0) + k), sixteenth * 15, 'sine', .045));
+      const m = bar.mel[i]; if (m != null) tone(next, hz(M.root + 12 + m), sixteenth * (M.mood === 'calm' ? 3 : 1.6), M.wave, M.wave === 'sawtooth' ? .045 : .06, delay);
+      next += sixteenth; step++;
+    }
+  }
+  let delay;
+  function build() {
+    ac = new (window.AudioContext || window.webkitAudioContext)();
+    master = ac.createGain(); master.gain.value = 0;
+    const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200;
+    an = ac.createAnalyser(); an.fftSize = 64; data = new Uint8Array(an.frequencyBinCount);
+    master.connect(lp).connect(an).connect(ac.destination);
+    delay = ac.createGain(); const dl = ac.createDelay(), fb = ac.createGain(); dl.delayTime.value = .28; fb.gain.value = .32;
+    delay.connect(master); delay.connect(dl); dl.connect(fb).connect(dl); dl.connect(master);
+  }
+  function start() {
+    if (!on) return;
+    try { if (!ac) build(); } catch { return; }
+    ac.resume(); compose(); step = 0; next = ac.currentTime + .08;
+    master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(master.gain.value, ac.currentTime); master.gain.linearRampToValueAtTime(.55, ac.currentTime + 2);
+    clearInterval(timer); timer = setInterval(schedule, 25);
+  }
+  function stop() { if (!ac) return; master.gain.cancelScheduledValues(ac.currentTime); master.gain.setValueAtTime(master.gain.value, ac.currentTime); master.gain.linearRampToValueAtTime(0, ac.currentTime + .4); setTimeout(() => clearInterval(timer), 450); }
+  btn.addEventListener('click', () => { on = !on; try { localStorage.setItem('mt-music', on ? 'on' : 'off'); } catch {} ui(); on ? start() : stop(); });
+  addEventListener('keydown', e => { if (e.key.toLowerCase() === 'm' && !e.target.closest('input,textarea')) btn.click(); });
+  document.addEventListener('visibilitychange', () => { if (!ac) return; document.hidden ? ac.suspend() : on && ac.resume(); });
+  function level() { if (!an || !on) { bars.forEach(b => b.style.height = '30%'); return 0; } an.getByteFrequencyData(data);
+    bars.forEach((b, i) => b.style.height = Math.max(20, data[i * 3 + 1] / 2.55) + '%'); return data[2] / 255; }
+  return { start, restart: () => { if (ac && on) start(); }, level };
+})();
+
 /* ---- gate ---- */
 const gate = $('#gate');
-function enter() { gate.classList.add('gone'); document.body.classList.remove('locked'); setTimeout(() => document.body.classList.add('in'), 150); burst = 1; }
+function enter() { Music.start(); gate.classList.add('gone'); document.body.classList.remove('locked'); setTimeout(() => document.body.classList.add('in'), 150); burst = 1; }
 $('#enter').addEventListener('click', enter);
 addEventListener('keydown', e => { if (!gate.classList.contains('gone') && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); enter(); } });
 $('#enter').focus({ preventScroll: true });
-$('#shuffle').addEventListener('click', () => { ti = (ti + 1) % THEMES.length; T = THEMES[ti]; try { localStorage.setItem('mt-theme', ti); } catch {} applyTheme(); initFx(); drawShots(); say('Theme: ' + T.name); });
+$('#shuffle').addEventListener('click', () => { ti = (ti + 1) % THEMES.length; T = THEMES[ti]; try { localStorage.setItem('mt-theme', ti); } catch {} applyTheme(); initFx(); drawShots(); Music.restart(); say('Theme: ' + T.name); });
 
 /* ---- reveal + nav ---- */
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); } }), { threshold: 0.12 });
@@ -299,7 +401,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   if (document.hidden) return;
   const t = (now - t0) / 1000, dt = Math.min(.05, (now - (frame.l || now)) / 1000); frame.l = now;
-  burst *= .96; const boost = 1 + burst * 4 + Math.min(3, Math.abs(scrollV) * .05); scrollV *= .9;
+  burst = Math.max(burst * .96, Music.level() * .35); const boost = 1 + burst * 4 + Math.min(3, Math.abs(scrollV) * .05); scrollV *= .9;
   const g = cx.createLinearGradient(0, 0, W * .6, H); g.addColorStop(0, T.bg2); g.addColorStop(1, T.bg);
   cx.fillStyle = g; cx.fillRect(0, 0, W, H);
   // soft accent glow that drifts
